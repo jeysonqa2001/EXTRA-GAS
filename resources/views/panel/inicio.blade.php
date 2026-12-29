@@ -1,40 +1,33 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Panel - Extra Gas</title>
-    <link rel="icon" type="image/png" href="{{ asset('imagenes/Logo_extra_gas.png') }}">
-    <style>
-        * { box-sizing: border-box; font-family: Arial, sans-serif; }
-        body { margin: 0; background: #f1f5f9; }
-        .barra { background: #fff; padding: 4px 24px; display: flex; align-items: center;
-         justify-content: space-between; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-        .logo { height: 150px; width: auto; margin: -35px 0; }
-        .contenido { padding: 32px 24px; }
-        .roles { color: #64748b; font-size: 14px; }
-        button { padding: 10px 16px; background: #ea580c; color: #fff; border: 0;
-                 border-radius: 8px; font-size: 14px; cursor: pointer; }
-        button:hover { background: #c2410c; }
-    </style>
-</head>
-<body>
-    @php
-        $usuario = auth()->user();
-    @endphp
+@extends('layouts.principal')
 
-    <header class="barra">
-        <img src="{{ asset('imagenes/Logo_extra_gas.png') }}" alt="Logo de EXTRA GAS" class="logo">
+@section('titulo', 'Inicio')
 
-        <form method="POST" action="{{ route('cerrar-sesion') }}">
-            @csrf
-            <button type="submit">Cerrar sesión</button>
-        </form>
-    </header>
+@section('estilos')
+    .modulo { display: block; text-decoration: none; color: inherit; background: #fff;
+              border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+              border-top: 4px solid #ea580c; transition: transform .15s, box-shadow .15s; }
+    .modulo:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .modulo .icono { font-size: 40px; margin-bottom: 8px; }
+    .modulo h3 { margin: 0 0 6px; color: #ea580c; }
+    .modulo p { margin: 0; color: #64748b; font-size: 14px; }
+    .rol-texto { color: #64748b; font-size: 14px; margin-top: -8px; }
+@endsection
 
-    <main class="contenido">
-        <h1>Bienvenido, {{ $usuario->nombre }}</h1>
-        <p class="roles">Rol: {{ $usuario->roles->pluck('nombre')->implode(', ') }}</p>
-    </main>
-</body>
-</html>
+@section('contenido')
+    <h1>Bienvenido, {{ auth()->user()->nombre }}</h1>
+    <p class="rol-texto">Rol: {{ implode(', ', $rolesDelUsuario) }}</p>
+
+    <h2>Módulos</h2>
+
+    <div class="cuadricula">
+        @forelse ($modulos as $modulo)
+            <a href="{{ route($modulo['ruta']) }}" class="modulo">
+                <div class="icono">{{ $modulo['icono'] }}</div>
+                <h3>{{ $modulo['nombre'] }}</h3>
+                <p>{{ $modulo['descripcion'] }}</p>
+            </a>
+        @empty
+            <div class="tarjeta">Todavía no tienes módulos asignados. Habla con el administrador.</div>
+        @endforelse
+    </div>
+@endsection
