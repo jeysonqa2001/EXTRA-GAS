@@ -1,0 +1,2 @@
+<a href="{{ route('administrador.panel') }}" class="{{ ($activo ?? '') === 'inicio' ? 'activo' : '' }}">Inicio</a>
+<a href="{{ route('administrador.usuarios.listar') }}" class="{{ ($activo ?? '') === 'usuarios' ? 'activo' : '' }}">Usuarios</a>

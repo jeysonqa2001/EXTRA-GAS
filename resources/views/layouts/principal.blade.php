@@ -36,6 +36,8 @@
                border: 1px solid #cbd5e1; border-radius: 8px; }
         .cuadricula { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
         .numero { font-size: 36px; font-weight: bold; color: #ea580c; }
+        .formulario-centrado { max-width: 520px; margin: 0 auto; }
+        .formulario-centrado h1 { text-align: center; }
         @yield('estilos')
     </style>
 </head>

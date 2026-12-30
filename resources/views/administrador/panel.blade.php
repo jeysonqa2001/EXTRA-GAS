@@ -3,7 +3,7 @@
 @section('titulo', 'Administrador')
 
 @section('menu')
-    <a href="{{ route('administrador.panel') }}" class="activo">Inicio</a>
+    @include('administrador._menu', ['activo' => 'inicio'])
 @endsection
 
 @section('contenido')
