@@ -45,12 +45,14 @@
     <header class="barra">
         <img src="{{ asset('imagenes/Logo_extra_gas.png') }}" alt="Logo de EXTRA GAS" class="logo">
 
-        <div class="usuario-info">
-            <form method="POST" action="{{ route('cerrar-sesion') }}">
-                @csrf
-                <button type="submit" class="boton boton-chico">Cerrar sesión</button>
-            </form>
-        </div>
+        @if (request()->routeIs('panel.inicio'))
+            <div class="usuario-info">
+                <form method="POST" action="{{ route('cerrar-sesion') }}">
+                    @csrf
+                    <button type="submit" class="boton boton-chico">Cerrar sesión</button>
+                </form>
+            </div>
+        @endif
     </header>
 
     @unless (request()->routeIs('panel.inicio'))

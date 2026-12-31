@@ -3,10 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AutenticacionController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\Administrador\CajaController;
 use App\Http\Controllers\Administrador\PanelAdministradorController;
 use App\Http\Controllers\Administrador\UsuarioController;
+use App\Http\Controllers\Caja\PanelCajaController;
+use App\Http\Controllers\Caja\TurnoCajaController;
 
 Route::middleware('guest')->group(function () {
+    // El nombre "login" no se cambia: Laravel lo usa para redirigir a los invitados
     Route::get('/iniciar-sesion', [AutenticacionController::class, 'mostrarLogin'])->name('login');
     Route::post('/iniciar-sesion', [AutenticacionController::class, 'iniciarSesion'])
         ->middleware('throttle:5,1')
@@ -34,4 +38,29 @@ Route::middleware(['auth', 'rol:ADMINISTRADOR'])
         Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado'])->name('usuarios.estado');
         Route::get('/usuarios/{usuario}/restablecer-contrasena', [UsuarioController::class, 'formularioRestablecer'])->name('usuarios.restablecer');
         Route::put('/usuarios/{usuario}/restablecer-contrasena', [UsuarioController::class, 'restablecerContrasena'])->name('usuarios.restablecer.guardar');
+
+        // Cajas
+        Route::get('/cajas', [CajaController::class, 'listar'])->name('cajas.listar');
+        Route::get('/cajas/crear', [CajaController::class, 'crear'])->name('cajas.crear');
+        Route::post('/cajas', [CajaController::class, 'guardar'])->name('cajas.guardar');
+        Route::get('/cajas/{caja}/editar', [CajaController::class, 'editar'])->name('cajas.editar');
+        Route::put('/cajas/{caja}', [CajaController::class, 'actualizar'])->name('cajas.actualizar');
+        Route::patch('/cajas/{caja}/estado', [CajaController::class, 'cambiarEstado'])->name('cajas.estado');
+    });
+
+// MÓDULO CAJA DE RECIBOS (administrador y cajero)
+Route::middleware(['auth', 'rol:ADMINISTRADOR,CAJERO'])
+    ->prefix('caja')
+    ->name('caja.')
+    ->group(function () {
+        Route::get('/', [PanelCajaController::class, 'inicio'])->name('panel');
+
+        // Turnos de caja
+        Route::get('/turnos', [TurnoCajaController::class, 'listar'])->name('turnos.listar');
+        Route::get('/turnos/abrir', [TurnoCajaController::class, 'abrir'])->name('turnos.abrir');
+        Route::post('/turnos', [TurnoCajaController::class, 'guardar'])->name('turnos.guardar');
+        Route::get('/turnos/{turno}/cerrar', [TurnoCajaController::class, 'formularioCerrar'])->name('turnos.cerrar');
+        Route::put('/turnos/{turno}/cerrar', [TurnoCajaController::class, 'cerrar'])->name('turnos.cerrar.guardar');
+        Route::get('/turnos/{turno}/arqueo', [TurnoCajaController::class, 'arqueo'])->name('turnos.arqueo');
+        Route::patch('/turnos/{turno}/arqueo', [TurnoCajaController::class, 'confirmarArqueo'])->name('turnos.arqueo.confirmar');
     });
