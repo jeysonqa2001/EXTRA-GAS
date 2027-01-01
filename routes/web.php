@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AutenticacionController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\Administrador\AlmacenController;
 use App\Http\Controllers\Administrador\CajaController;
 use App\Http\Controllers\Administrador\PanelAdministradorController;
 use App\Http\Controllers\Administrador\UsuarioController;
@@ -10,7 +11,6 @@ use App\Http\Controllers\Caja\PanelCajaController;
 use App\Http\Controllers\Caja\TurnoCajaController;
 
 Route::middleware('guest')->group(function () {
-    // El nombre "login" no se cambia: Laravel lo usa para redirigir a los invitados
     Route::get('/iniciar-sesion', [AutenticacionController::class, 'mostrarLogin'])->name('login');
     Route::post('/iniciar-sesion', [AutenticacionController::class, 'iniciarSesion'])
         ->middleware('throttle:5,1')
@@ -46,6 +46,14 @@ Route::middleware(['auth', 'rol:ADMINISTRADOR'])
         Route::get('/cajas/{caja}/editar', [CajaController::class, 'editar'])->name('cajas.editar');
         Route::put('/cajas/{caja}', [CajaController::class, 'actualizar'])->name('cajas.actualizar');
         Route::patch('/cajas/{caja}/estado', [CajaController::class, 'cambiarEstado'])->name('cajas.estado');
+
+        // Almacenes
+        Route::get('/almacenes', [AlmacenController::class, 'listar'])->name('almacenes.listar');
+        Route::get('/almacenes/crear', [AlmacenController::class, 'crear'])->name('almacenes.crear');
+        Route::post('/almacenes', [AlmacenController::class, 'guardar'])->name('almacenes.guardar');
+        Route::get('/almacenes/{almacen}/editar', [AlmacenController::class, 'editar'])->name('almacenes.editar');
+        Route::put('/almacenes/{almacen}', [AlmacenController::class, 'actualizar'])->name('almacenes.actualizar');
+        Route::patch('/almacenes/{almacen}/estado', [AlmacenController::class, 'cambiarEstado'])->name('almacenes.estado');
     });
 
 // MÓDULO CAJA DE RECIBOS (administrador y cajero)
