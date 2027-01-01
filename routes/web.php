@@ -9,8 +9,10 @@ use App\Http\Controllers\Administrador\PanelAdministradorController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Caja\PanelCajaController;
 use App\Http\Controllers\Caja\TurnoCajaController;
+use App\Http\Controllers\Inventario\PanelInventarioController;
 
 Route::middleware('guest')->group(function () {
+    // El nombre "login" no se cambia: Laravel lo usa para redirigir a los invitados
     Route::get('/iniciar-sesion', [AutenticacionController::class, 'mostrarLogin'])->name('login');
     Route::post('/iniciar-sesion', [AutenticacionController::class, 'iniciarSesion'])
         ->middleware('throttle:5,1')
@@ -71,4 +73,12 @@ Route::middleware(['auth', 'rol:ADMINISTRADOR,CAJERO'])
         Route::put('/turnos/{turno}/cerrar', [TurnoCajaController::class, 'cerrar'])->name('turnos.cerrar.guardar');
         Route::get('/turnos/{turno}/arqueo', [TurnoCajaController::class, 'arqueo'])->name('turnos.arqueo');
         Route::patch('/turnos/{turno}/arqueo', [TurnoCajaController::class, 'confirmarArqueo'])->name('turnos.arqueo.confirmar');
+    });
+
+// MÓDULO INVENTARIO (administrador y plataformero)
+Route::middleware(['auth', 'rol:ADMINISTRADOR,PLATAFORMERO'])
+    ->prefix('inventario')
+    ->name('inventario.')
+    ->group(function () {
+        Route::get('/', [PanelInventarioController::class, 'inicio'])->name('panel');
     });

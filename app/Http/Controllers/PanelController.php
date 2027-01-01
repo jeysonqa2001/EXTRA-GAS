@@ -24,8 +24,15 @@ class PanelController extends Controller
                 'ruta' => 'caja.panel',
                 'roles' => ['ADMINISTRADOR', 'CAJERO'],
             ],
+            [
+                'nombre' => 'Inventario',
+                'descripcion' => 'Existencias, movimientos y kardex de garrafas.',
+                'icono' => '📦',
+                'ruta' => 'inventario.panel',
+                'roles' => ['ADMINISTRADOR', 'PLATAFORMERO'],
+            ],
 
-            // Próximos módulos: Recibos, Inventario, Créditos, Auditoría
+            // Próximos módulos: Consola de recibos, Créditos, Auditoría
         ])->filter(fn ($modulo) => array_intersect($modulo['roles'], $rolesDelUsuario));
 
         return view('panel.inicio', compact('modulos', 'rolesDelUsuario'));
