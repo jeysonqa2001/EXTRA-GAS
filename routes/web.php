@@ -9,7 +9,10 @@ use App\Http\Controllers\Administrador\PanelAdministradorController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Caja\PanelCajaController;
 use App\Http\Controllers\Caja\TurnoCajaController;
+use App\Http\Controllers\Inventario\ExistenciaController;
+use App\Http\Controllers\Inventario\MovimientoController;
 use App\Http\Controllers\Inventario\PanelInventarioController;
+use App\Http\Controllers\Inventario\KardexController;
 
 Route::middleware('guest')->group(function () {
     // El nombre "login" no se cambia: Laravel lo usa para redirigir a los invitados
@@ -81,4 +84,20 @@ Route::middleware(['auth', 'rol:ADMINISTRADOR,PLATAFORMERO'])
     ->name('inventario.')
     ->group(function () {
         Route::get('/', [PanelInventarioController::class, 'inicio'])->name('panel');
+
+        // Existencias y kardex
+        Route::get('/existencias', [ExistenciaController::class, 'listar'])->name('existencias');
+        Route::get('/kardex', [KardexController::class, 'ver'])->name('kardex');
+
+        // Movimientos
+        Route::get('/movimientos', [MovimientoController::class, 'listar'])->name('movimientos.listar');
+
+        Route::get('/movimientos/ingreso', [MovimientoController::class, 'formularioIngreso'])->name('movimientos.ingreso');
+        Route::post('/movimientos/ingreso', [MovimientoController::class, 'guardarIngreso'])->name('movimientos.ingreso.guardar');
+
+        Route::get('/movimientos/traspaso', [MovimientoController::class, 'formularioTraspaso'])->name('movimientos.traspaso');
+        Route::post('/movimientos/traspaso', [MovimientoController::class, 'guardarTraspaso'])->name('movimientos.traspaso.guardar');
+
+        Route::get('/movimientos/ajuste', [MovimientoController::class, 'formularioAjuste'])->name('movimientos.ajuste');
+        Route::post('/movimientos/ajuste', [MovimientoController::class, 'guardarAjuste'])->name('movimientos.ajuste.guardar');
     });
