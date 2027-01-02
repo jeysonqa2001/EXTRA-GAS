@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Administrador;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Administrador\GuardarCajaRequest;
+use App\Models\Almacen;
 use App\Models\Caja;
 use App\Models\Usuario;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,7 @@ class CajaController extends Controller
 {
     public function listar()
     {
-        $cajas = Caja::with('chofer')->orderBy('codigo')->paginate(10);
+        $cajas = Caja::with(['chofer', 'almacen'])->orderBy('codigo')->paginate(10);
 
         return view('administrador.cajas.listar', compact('cajas'));
     }
@@ -20,8 +21,9 @@ class CajaController extends Controller
     public function crear()
     {
         $choferes = $this->choferes();
+        $almacenes = $this->almacenes();
 
-        return view('administrador.cajas.crear', compact('choferes'));
+        return view('administrador.cajas.crear', compact('choferes', 'almacenes'));
     }
 
     public function guardar(GuardarCajaRequest $solicitud): RedirectResponse
@@ -32,6 +34,7 @@ class CajaController extends Controller
             'codigo' => strtoupper($datos['codigo']),
             'nombre' => $datos['nombre'],
             'chofer_id' => $datos['chofer_id'],
+            'almacen_id' => $datos['almacen_id'] ?? null,
             'activo' => true,
         ]);
 
@@ -43,8 +46,9 @@ class CajaController extends Controller
     public function editar(Caja $caja)
     {
         $choferes = $this->choferes($caja->chofer_id);
+        $almacenes = $this->almacenes($caja->almacen_id);
 
-        return view('administrador.cajas.editar', compact('caja', 'choferes'));
+        return view('administrador.cajas.editar', compact('caja', 'choferes', 'almacenes'));
     }
 
     public function actualizar(GuardarCajaRequest $solicitud, Caja $caja): RedirectResponse
@@ -55,6 +59,7 @@ class CajaController extends Controller
             'codigo' => strtoupper($datos['codigo']),
             'nombre' => $datos['nombre'],
             'chofer_id' => $datos['chofer_id'],
+            'almacen_id' => $datos['almacen_id'] ?? null,
         ]);
 
         return redirect()
@@ -85,6 +90,21 @@ class CajaController extends Controller
                 }
             })
             ->orderBy('nombre')
+            ->get();
+    }
+
+    // Almacenes habilitados (al editar se incluye el actual de la caja)
+    private function almacenes(?int $incluirId = null)
+    {
+        return Almacen::query()
+            ->where(function ($consulta) use ($incluirId) {
+                $consulta->where('activo', 1);
+
+                if ($incluirId) {
+                    $consulta->orWhere('id', $incluirId);
+                }
+            })
+            ->orderBy('codigo')
             ->get();
     }
 }

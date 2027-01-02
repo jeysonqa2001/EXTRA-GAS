@@ -16,6 +16,7 @@ class Caja extends Model
         'codigo',
         'nombre',
         'chofer_id',
+        'almacen_id',
         'activo',
     ];
 
@@ -26,5 +27,16 @@ class Caja extends Model
     public function chofer(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'chofer_id');
+    }
+
+    public function almacen(): BelongsTo
+    {
+        return $this->belongsTo(Almacen::class, 'almacen_id');
+    }
+
+    // Las cajas de camiones tercerizados rinden con el precio de rendición
+    public function esTercerizada(): bool
+    {
+        return $this->almacen?->tipo === 'DISTRIBUCION_TERCERIZADO';
     }
 }

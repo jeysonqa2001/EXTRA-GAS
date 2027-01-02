@@ -12,7 +12,7 @@
 
 <label for="nombre">Nombre de la caja</label>
 <input type="text" id="nombre" name="nombre" value="{{ old('nombre', $caja->nombre ?? '') }}"
-       placeholder="Ej: Caja Chofer - Nombre Apellido" required>
+       placeholder="Ej: Caja Chofer - Marco Nina" required>
 
 <label for="chofer_id">Chofer asignado</label>
 <select id="chofer_id" name="chofer_id" required
@@ -31,6 +31,21 @@
         No hay usuarios habilitados con el rol CHOFER. Créalos primero en Usuarios.
     </p>
 @endif
+
+<label for="almacen_id">Camión o almacén de la caja (opcional)</label>
+<select id="almacen_id" name="almacen_id"
+        style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+    <option value="">Sin almacén asignado</option>
+    @foreach ($almacenes as $almacen)
+        <option value="{{ $almacen->id }}"
+                {{ (string) old('almacen_id', $caja->almacen_id ?? '') === (string) $almacen->id ? 'selected' : '' }}>
+            {{ $almacen->etiqueta() }}
+        </option>
+    @endforeach
+</select>
+<p style="font-size:13px; color:#64748b; margin:4px 0 0;">
+    Si eliges un camión tercerizado, esta caja rinde con el precio de rendición.
+</p>
 
 <div style="margin-top:20px; display:flex; gap:8px;">
     <button type="submit" class="boton">Guardar</button>

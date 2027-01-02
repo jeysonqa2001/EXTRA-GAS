@@ -30,6 +30,10 @@
         </div>
     @endif
 
+    @foreach ($avisos as $aviso)
+    <div class="error" style="background:#fef9c3; color:#854d0e;">{{ $aviso }}</div>
+    @endforeach
+
     <div class="cuadricula" style="margin-bottom:20px;">
         <div class="tarjeta">
             <div class="numero" style="font-size:26px;">Bs {{ number_format($turno->monto_apertura ?? 0, 2) }}</div>
@@ -45,7 +49,7 @@
         </div>
         <div class="tarjeta">
             <div class="numero" style="font-size:26px;">Bs {{ number_format($efectivoEsperado, 2) }}</div>
-            <div>Efectivo esperado</div>
+            <div>{{ $esTercerizado && $rendicion ? 'Efectivo esperado (rendición tercerizado)' : 'Efectivo esperado' }}</div>
         </div>
         <div class="tarjeta">
             <div class="numero" style="font-size:26px;">
@@ -73,6 +77,53 @@
             @endif
         </div>
     </div>
+
+    @if ($esTercerizado && $rendicion)
+    <h2>Rendición del tercerizado</h2>
+    <div class="tarjeta" style="margin-bottom:20px;">
+        <p style="margin-top:0; color:#64748b; font-size:13px;">
+            Precio de rendición vigente al {{ \Illuminate\Support\Carbon::parse($rendicion['fecha'])->format('d/m/Y') }}.
+            Solo cuentan las ventas al contado.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th style="text-align:right;">Garrafas</th>
+                    <th style="text-align:right;">Precio de venta</th>
+                    <th style="text-align:right;">Precio de rendición</th>
+                    <th style="text-align:right;">Debe rendir</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($rendicion['detalle'] as $fila)
+                    <tr>
+                        <td>{{ $fila['producto'] }}</td>
+                        <td style="text-align:right;">{{ number_format($fila['cantidad']) }}</td>
+                        <td style="text-align:right;">Bs {{ number_format($fila['precio_venta'], 2) }}</td>
+                        <td style="text-align:right;">Bs {{ number_format($fila['precio_rendicion'], 2) }}</td>
+                        <td style="text-align:right;"><strong>Bs {{ number_format($fila['subtotal'], 2) }}</strong></td>
+                    </tr>
+                @endforeach
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>Total</th>
+                                    <th style="text-align:right;">{{ number_format($rendicion['garrafas']) }}</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th style="text-align:right;">Bs {{ number_format($rendicion['total'], 2) }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <p style="margin-bottom:0;">
+                            Vendido al cliente: <strong>Bs {{ number_format($totalContado, 2) }}</strong> ·
+                            Ganancia del tercerizado: <strong>Bs {{ number_format($rendicion['ganancia'], 2) }}</strong>
+                        </p>
+                    </div>
+                @endif
 
     <h2>Por chofer</h2>
     <div class="tarjeta" style="margin-bottom:20px;">

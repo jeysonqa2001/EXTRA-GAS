@@ -5,14 +5,16 @@ use App\Http\Controllers\AutenticacionController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\Administrador\AlmacenController;
 use App\Http\Controllers\Administrador\CajaController;
+use App\Http\Controllers\Administrador\ListaPrecioController;
 use App\Http\Controllers\Administrador\PanelAdministradorController;
 use App\Http\Controllers\Administrador\UsuarioController;
 use App\Http\Controllers\Caja\PanelCajaController;
 use App\Http\Controllers\Caja\TurnoCajaController;
 use App\Http\Controllers\Inventario\ExistenciaController;
+use App\Http\Controllers\Inventario\KardexController;
 use App\Http\Controllers\Inventario\MovimientoController;
 use App\Http\Controllers\Inventario\PanelInventarioController;
-use App\Http\Controllers\Inventario\KardexController;
+use App\Http\Controllers\Administrador\PrecioRendicionController;
 
 Route::middleware('guest')->group(function () {
     // El nombre "login" no se cambia: Laravel lo usa para redirigir a los invitados
@@ -59,6 +61,22 @@ Route::middleware(['auth', 'rol:ADMINISTRADOR'])
         Route::get('/almacenes/{almacen}/editar', [AlmacenController::class, 'editar'])->name('almacenes.editar');
         Route::put('/almacenes/{almacen}', [AlmacenController::class, 'actualizar'])->name('almacenes.actualizar');
         Route::patch('/almacenes/{almacen}/estado', [AlmacenController::class, 'cambiarEstado'])->name('almacenes.estado');
+
+        // Listas de precios
+        Route::get('/listas-precios', [ListaPrecioController::class, 'listar'])->name('listas.listar');
+        Route::get('/listas-precios/crear', [ListaPrecioController::class, 'crear'])->name('listas.crear');
+        Route::post('/listas-precios', [ListaPrecioController::class, 'guardar'])->name('listas.guardar');
+        Route::get('/listas-precios/{lista}/editar', [ListaPrecioController::class, 'editar'])->name('listas.editar');
+        Route::put('/listas-precios/{lista}', [ListaPrecioController::class, 'actualizar'])->name('listas.actualizar');
+        Route::patch('/listas-precios/{lista}/estado', [ListaPrecioController::class, 'cambiarEstado'])->name('listas.estado');
+
+        // Precios de rendición (tercerizados)
+        Route::get('/precios-rendicion', [PrecioRendicionController::class, 'listar'])->name('precios.listar');
+        Route::get('/precios-rendicion/crear', [PrecioRendicionController::class, 'crear'])->name('precios.crear');
+        Route::post('/precios-rendicion', [PrecioRendicionController::class, 'guardar'])->name('precios.guardar');
+        Route::get('/precios-rendicion/{precio}/editar', [PrecioRendicionController::class, 'editar'])->name('precios.editar');
+        Route::put('/precios-rendicion/{precio}', [PrecioRendicionController::class, 'actualizar'])->name('precios.actualizar');
+        Route::patch('/precios-rendicion/{precio}/estado', [PrecioRendicionController::class, 'cambiarEstado'])->name('precios.estado');
     });
 
 // MÓDULO CAJA DE RECIBOS (administrador y cajero)

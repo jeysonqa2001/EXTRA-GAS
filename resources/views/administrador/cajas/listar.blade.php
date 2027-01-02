@@ -19,6 +19,7 @@
                     <th>Código</th>
                     <th>Nombre de la caja</th>
                     <th>Chofer asignado</th>
+                    <th>Camión / almacén</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -29,6 +30,7 @@
                         <td><strong>{{ $caja->codigo }}</strong></td>
                         <td>{{ $caja->nombre }}</td>
                         <td>{{ $caja->chofer->nombre ?? '-' }}</td>
+                        <td>{{ $caja->almacen?->etiqueta() ?? '-' }}</td>
                         <td>
                             @if ($caja->activo)
                                 <span class="etiqueta etiqueta-verde">Habilitada</span>
@@ -51,7 +53,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5">No hay cajas registradas.</td></tr>
+                    <tr><td colspan="6">No hay cajas registradas.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Caja;
 
 use App\Http\Controllers\Controller;
 use App\Models\Caja;
+use App\Models\PrecioRendicion;
 use App\Models\TurnoCaja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -137,7 +138,7 @@ class TurnoCajaController extends Controller
     {
         $this->autorizarAcceso($turno);
 
-        $turno->load(['cajero', 'caja.chofer']);
+        $turno->load(['cajero', 'caja.chofer', 'caja.almacen']);
 
         $arqueo = $this->calcularArqueo($turno);
 
@@ -218,7 +219,17 @@ class TurnoCajaController extends Controller
                 'credito' => (float) $grupo->where('tipo_venta', 'CREDITO')->sum('total_venta'),
             ]);
 
-        $efectivoEsperado = (float) $turno->monto_apertura + $totalContado;
+        // Los tercerizados rinden con el precio de rendición; el resto, con lo que vendió
+        $esTercerizado = (bool) $turno->caja?->esTercerizada();
+        $avisos = [];
+        $rendicion = null;
+
+        if ($esTercerizado) {
+            $rendicion = $this->calcularRendicion($turno, $totalContado, $avisos);
+        }
+
+        $efectivoEsperado = (float) $turno->monto_apertura
+            + ($rendicion ? $rendicion['total'] : $totalContado);
 
         $diferencia = $turno->monto_cierre_declarado !== null
             ? (float) $turno->monto_cierre_declarado - $efectivoEsperado
@@ -231,7 +242,76 @@ class TurnoCajaController extends Controller
             'totalCredito',
             'porChofer',
             'efectivoEsperado',
-            'diferencia'
+            'diferencia',
+            'esTercerizado',
+            'rendicion',
+            'avisos'
         );
+    }
+
+    // Garrafas vendidas al contado x precio de rendición vigente en la fecha de apertura del turno
+    private function calcularRendicion(TurnoCaja $turno, float $totalContado, array &$avisos): ?array
+    {
+        $columnas = Schema::getColumnListing('detalle_ventas');
+
+        $colVenta = $this->primeraColumna($columnas, ['venta_id', 'venta_recibo_id', 'recibo_id', 'id_venta']);
+        $colProducto = $this->primeraColumna($columnas, ['producto_id']);
+        $colCantidad = $this->primeraColumna($columnas, ['cantidad']);
+
+        if (! $colVenta || ! $colProducto || ! $colCantidad) {
+            $avisos[] = 'No pude leer las garrafas vendidas de la tabla detalle_ventas, por eso el arqueo usa el precio '
+                .'de venta normal. Columnas encontradas: '.implode(', ', $columnas);
+
+            return null;
+        }
+
+        $cantidades = DB::table('detalle_ventas as d')
+            ->join('ventas_recibos as v', 'v.id', '=', "d.{$colVenta}")
+            ->where('v.turno_caja_id', $turno->id)
+            ->where('v.estado_venta', 'EMITIDA')
+            ->where('v.tipo_venta', 'CONTADO')
+            ->groupBy("d.{$colProducto}")
+            ->selectRaw("d.`{$colProducto}` as producto_id, SUM(d.`{$colCantidad}`) as cantidad")
+            ->get()
+            ->pluck('cantidad', 'producto_id');
+
+        $fecha = $turno->fecha_apertura->toDateString();
+        $detalle = [];
+        $total = 0.0;
+        $garrafas = 0;
+
+        foreach (DB::table('productos_glp')->orderBy('descripcion')->get() as $producto) {
+            $precio = PrecioRendicion::vigente((int) $producto->id, $fecha);
+
+            if (! $precio) {
+                $avisos[] = 'No hay un precio de rendición vigente para el '
+                    .Carbon::parse($fecha)->format('d/m/Y')
+                    .". Regístralo en Administrador → Precios de rendición. Mientras tanto se usa el precio de venta normal.";
+
+                return null;
+            }
+
+            $cantidad = (int) ($cantidades[$producto->id] ?? 0);
+            $subtotal = $cantidad * (float) $precio->precio;
+
+            $detalle[] = [
+                'producto' => $producto->descripcion.' ('.$producto->capacidad_kg.')',
+                'cantidad' => $cantidad,
+                'precio_venta' => (float) $producto->precio_venta_contado,
+                'precio_rendicion' => (float) $precio->precio,
+                'subtotal' => $subtotal,
+            ];
+
+            $total += $subtotal;
+            $garrafas += $cantidad;
+        }
+
+        return [
+            'fecha' => $fecha,
+            'detalle' => $detalle,
+            'garrafas' => $garrafas,
+            'total' => $total,
+            'ganancia' => $totalContado - $total,
+        ];
     }
 }

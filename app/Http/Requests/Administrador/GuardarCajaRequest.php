@@ -34,6 +34,7 @@ class GuardarCajaRequest extends FormRequest
                     $consulta->whereIn('rol_id', Rol::where('nombre', 'CHOFER')->pluck('id'));
                 }),
             ],
+            'almacen_id' => ['nullable', 'integer', 'exists:almacenes,id'],
         ];
     }
 
@@ -47,6 +48,7 @@ class GuardarCajaRequest extends FormRequest
             'nombre.required' => 'El nombre de la caja es obligatorio.',
             'chofer_id.required' => 'Selecciona el chofer asignado a la caja.',
             'chofer_id.exists' => 'El usuario seleccionado no tiene el rol CHOFER.',
+            'almacen_id.exists' => 'El almacén seleccionado no existe.',
         ];
     }
 }
