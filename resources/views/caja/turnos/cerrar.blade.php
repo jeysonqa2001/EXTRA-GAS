@@ -33,6 +33,10 @@
                        value="{{ old('monto_cierre_declarado') }}" required autofocus
                        style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px;">
 
+                <p style="font-size:13px; color:#64748b;">
+                    La caja se cerrará con la fecha y hora actual: <strong>{{ now()->format('d/m/Y H:i') }}</strong>.
+                </p>
+
                 <div style="margin-top:20px; display:flex; gap:8px;">
                     <button type="submit" class="boton">Cerrar caja</button>
                     <a href="{{ route('caja.turnos.listar') }}" class="boton boton-gris">Cancelar</a>

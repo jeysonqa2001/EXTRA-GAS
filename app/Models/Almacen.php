@@ -49,4 +49,20 @@ class Almacen extends Model
     {
         return array_key_exists($this->tipo, self::TIPOS_CAMION);
     }
+
+    // Texto para mostrar el almacén en listas: código, nombre y, si es camión, la placa
+    public function etiqueta(bool $conTipo = false): string
+    {
+        $texto = "{$this->codigo} - {$this->nombre}";
+
+        if ($this->esCamion() && filled($this->placa)) {
+            $texto .= " · Placa {$this->placa}";
+        }
+
+        if ($conTipo) {
+            $texto .= ' · '.$this->nombreTipo();
+        }
+
+        return $texto;
+    }
 }

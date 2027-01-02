@@ -15,7 +15,7 @@
             <option value="">Todos los almacenes</option>
             @foreach ($almacenes as $almacen)
                 <option value="{{ $almacen->id }}" {{ (string) request('almacen_id') === (string) $almacen->id ? 'selected' : '' }}>
-                    {{ $almacen->codigo }} - {{ $almacen->nombre }}
+                    {{ $almacen->etiqueta() }}
                 </option>
             @endforeach
         </select>

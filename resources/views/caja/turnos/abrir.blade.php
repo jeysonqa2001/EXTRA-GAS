@@ -28,7 +28,7 @@
                     <option value="">Selecciona una caja</option>
                     @foreach ($cajas as $caja)
                         <option value="{{ $caja->id }}" {{ (string) old('caja_id') === (string) $caja->id ? 'selected' : '' }}>
-                            {{ $caja->codigo }} - {{ $caja->nombre }} (Chofer: {{ $caja->chofer->nombre ?? '-' }})
+                            {{ $caja->codigo }} - {{ $caja->nombre }}
                         </option>
                     @endforeach
                 </select>
@@ -39,8 +39,14 @@
                     </p>
                 @endif
 
+                <label for="fecha_apertura">Fecha de apertura</label>
+                <input type="date" id="fecha_apertura" name="fecha_apertura"
+                    value="{{ old('fecha_apertura', now()->format('Y-m-d')) }}"
+                    max="{{ now()->addDay()->format('Y-m-d') }}" required
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+
                 <p style="font-size:13px; color:#64748b;">
-                    La caja se abre con monto de apertura Bs 0.00.
+                    La caja se abre con monto de apertura Bs 0.00. Puedes elegir hasta el día siguiente como máximo.
                 </p>
 
                 <div style="margin-top:20px; display:flex; gap:8px;">

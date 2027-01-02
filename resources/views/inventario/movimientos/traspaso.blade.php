@@ -32,7 +32,7 @@
                     <option value="">Selecciona el origen</option>
                     @foreach ($almacenes as $almacen)
                         <option value="{{ $almacen->id }}" {{ (string) old('origen_id') === (string) $almacen->id ? 'selected' : '' }}>
-                            {{ $almacen->codigo }} - {{ $almacen->nombre }} ({{ $almacen->nombreTipo() }})
+                            {{ $almacen->etiqueta() }}
                         </option>
                     @endforeach
                 </select>
@@ -42,7 +42,7 @@
                     <option value="">Selecciona el destino</option>
                     @foreach ($almacenes as $almacen)
                         <option value="{{ $almacen->id }}" {{ (string) old('destino_id') === (string) $almacen->id ? 'selected' : '' }}>
-                            {{ $almacen->codigo }} - {{ $almacen->nombre }} ({{ $almacen->nombreTipo() }})
+                            {{ $almacen->etiqueta() }}
                         </option>
                     @endforeach
                 </select>

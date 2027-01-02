@@ -35,7 +35,7 @@
                 <option value="">Selecciona un almacén</option>
                 @foreach ($almacenes as $almacen)
                     <option value="{{ $almacen->id }}" {{ (string) request('almacen_id') === (string) $almacen->id ? 'selected' : '' }}>
-                        {{ $almacen->codigo }} - {{ $almacen->nombre }}
+                        {{ $almacen->etiqueta() }}
                     </option>
                 @endforeach
             </select>
@@ -83,7 +83,7 @@
 
     @if ($resultado)
         <p>
-            Almacén: <strong>{{ $resultado['almacen']->codigo }} - {{ $resultado['almacen']->nombre }}</strong> ·
+            Almacén: <strong>{{ $resultado['almacen']->etiqueta() }}</strong> ·
             Producto: <strong>{{ $resultado['producto']->descripcion }} ({{ $resultado['producto']->capacidad_kg }})</strong> ·
             Estado: <strong>{{ $resultado['estado'] }}</strong>
             @if ($resultado['desde'] || $resultado['hasta'])

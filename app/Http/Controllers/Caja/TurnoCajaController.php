@@ -7,6 +7,7 @@ use App\Models\Caja;
 use App\Models\TurnoCaja;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -46,9 +47,13 @@ class TurnoCajaController extends Controller
     {
         $datos = $solicitud->validate([
             'caja_id' => ['required', 'integer', 'exists:cajas,id'],
+            'fecha_apertura' => ['required', 'date', 'before_or_equal:tomorrow'],
         ], [
             'caja_id.required' => 'Selecciona la caja que vas a abrir.',
             'caja_id.exists' => 'La caja seleccionada no existe.',
+            'fecha_apertura.required' => 'Selecciona la fecha de apertura.',
+            'fecha_apertura.date' => 'La fecha de apertura no es válida.',
+            'fecha_apertura.before_or_equal' => 'Solo puedes abrir la caja hasta el día siguiente.',
         ]);
 
         $caja = Caja::findOrFail($datos['caja_id']);
@@ -65,10 +70,18 @@ class TurnoCajaController extends Controller
             return back()->withInput()->withErrors(['caja_id' => 'Esa caja ya está abierta.']);
         }
 
+        // Hoy o días anteriores: fecha elegida con la hora actual.
+        // Mañana: se abre desde el inicio de ese día.
+        $fechaElegida = Carbon::parse($datos['fecha_apertura']);
+
+        $fechaApertura = $fechaElegida->isFuture()
+            ? $fechaElegida->startOfDay()
+            : $fechaElegida->setTimeFrom(now());
+
         TurnoCaja::create([
             'caja_id' => $caja->id,
             'cajero_id' => auth()->id(),
-            'fecha_apertura' => now(),
+            'fecha_apertura' => $fechaApertura,
             'monto_apertura' => 0, // Los choferes no reciben monto de apertura
             'estado' => 'ABIERTO',
         ]);
@@ -92,6 +105,14 @@ class TurnoCajaController extends Controller
     {
         $this->autorizarAcceso($turno);
         abort_unless($turno->estado === 'ABIERTO', 404);
+
+        // No se puede cerrar una caja antes de su fecha de apertura
+        if (now()->lt($turno->fecha_apertura)) {
+            return back()->withErrors([
+                'monto_cierre_declarado' => 'No puedes cerrar la caja antes de su fecha de apertura ('
+                    .$turno->fecha_apertura->format('d/m/Y').').',
+            ]);
+        }
 
         $datos = $solicitud->validate([
             'monto_cierre_declarado' => ['required', 'numeric', 'min:0', 'max:99999999'],
